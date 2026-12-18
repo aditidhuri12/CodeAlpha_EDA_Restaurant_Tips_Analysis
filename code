@@ -1,0 +1,153 @@
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+# Set visualization style
+sns.set_theme(style="whitegrid")
+print("All libraries imported successfully!")
+  
+url = "https://raw.githubusercontent.com/mwaskom/seaborn-data/master/tips.csv"
+df = pd.read_csv(url)
+print("Dataset loaded successfully!")
+
+# First five records
+display(df.head())
+# Last five records
+display(df.tail())
+# Dataset dimensions
+print("Dataset Shape:", df.shape)
+# Column names
+print("Columns:", df.columns.tolist())
+# Dataset information
+df.info()
+# Statistical summary
+display(df.describe(include="all"))
+
+# Check missing values
+print("Missing Values:")
+print(df.isnull().sum())
+# Check duplicate records
+print("\nDuplicate Records:", df.duplicated().sum())
+# Check data types
+print("\nData Types:")
+print(df.dtypes)
+# Unique values in categorical columns
+categorical_columns = df.select_dtypes(include="object").columns
+for col in categorical_columns:
+    print(f"\n{col}:")
+    print(df[col].unique())
+
+# Create a working copy
+clean_df = df.copy()
+# Remove exact duplicate records
+clean_df = clean_df.drop_duplicates()
+# Check missing values again
+print(clean_df.isnull().sum())
+print("Original Shape:", df.shape)
+print("Cleaned Shape:", clean_df.shape)
+
+# Average total bill
+print("Average Bill:", clean_df["total_bill"].mean())
+# Average tip
+print("Average Tip:", clean_df["tip"].mean())
+# Maximum bill
+print("Maximum Bill:", clean_df["total_bill"].max())
+# Minimum bill
+print("Minimum Bill:", clean_df["total_bill"].min())
+# Average group size
+print("Average Group Size:", clean_df["size"].mean())
+
+  clean_df["tip_percentage"] = (
+    clean_df["tip"] / clean_df["total_bill"]
+) * 100
+display(clean_df[["total_bill", "tip", "tip_percentage"]].head())
+
+plt.figure(figsize=(8, 5))
+sns.histplot(
+    data=clean_df,
+    x="total_bill",
+    bins=20,
+    kde=True
+)
+plt.title("Distribution of Restaurant Bills")
+plt.xlabel("Total Bill")
+plt.ylabel("Frequency")
+plt.show()
+
+plt.figure(figsize=(8, 5))
+sns.barplot(
+    data=clean_df,
+    x="day",
+    y="tip",
+    errorbar=None
+)
+plt.title("Average Tips by Day")
+plt.xlabel("Day")
+plt.ylabel("Average Tip")
+plt.show()
+
+plt.figure(figsize=(8, 5))
+sns.scatterplot(
+    data=clean_df,
+    x="total_bill",
+    y="tip",
+    hue="time"
+)
+plt.title("Relationship Between Bill and Tip")
+plt.xlabel("Total Bill")
+plt.ylabel("Tip")
+plt.show()
+
+# Select numerical columns
+numeric_df = clean_df.select_dtypes(include=np.number)
+# Calculate correlation
+correlation = numeric_df.corr()
+# Display correlation matrix
+display(correlation)
+# Create heatmap
+plt.figure(figsize=(8, 6))
+sns.heatmap(
+    correlation,
+    annot=True,
+    cmap="coolwarm",
+    fmt=".2f"
+)
+plt.title("Correlation Heatmap")
+plt.show()
+
+import matplotlib.pyplot as plt
+import seaborn as sns
+import pandas as pd
+# Ensure clean_df exists in the current session
+try:
+    clean_df
+except NameError:
+    print("clean_df not found in session memory. Attempting to recreate from df...")
+    try:
+        clean_df = df.copy().drop_duplicates()
+    except NameError:
+        print("df not found. Loading dataset directly...")
+        url = "https://raw.githubusercontent.com/mwaskom/seaborn-data/master/tips.csv"
+        df = pd.read_csv(url)
+        clean_df = df.copy().drop_duplicates()
+
+plt.figure(figsize=(8, 5))
+sns.boxplot(data=clean_df, y="total_bill")
+plt.title("Outlier Detection in Total Bill")
+plt.ylabel("Total Bill")
+plt.show()
+
+# Average bill by gender category
+print(clean_df.groupby("sex")["total_bill"].mean())
+
+# Average tip by lunch and dinner
+print(clean_df.groupby("time")["tip"].mean())
+
+# Average tip by smoker category
+print(clean_df.groupby("smoker")["tip"].mean())
+
+# Average bill by day
+print(clean_df.groupby("day")["total_bill"].mean())
+
+  clean_df.to_csv("cleaned_restaurant_tips.csv", index=False)
+
+print("Cleaned dataset saved successfully!")
